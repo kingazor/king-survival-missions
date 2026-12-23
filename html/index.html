@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KING SURVIVAL MISSIONS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">KING SURVIVAL</span>
+                <h1>Central de Missões</h1>
+            </div>
+            <div class="profile">
+                <strong id="profileRank"></strong>
+                <span id="profileXp"></span>
+                <span id="profileMs"></span>
+                <span id="profileStreak"></span>
+            </div>
+            <button id="adminButton" class="button secondary hidden">Admin</button>
+            <button id="closeButton" class="button icon" aria-label="Fechar">×</button>
+        </header>
+        <nav class="tabs">
+            <button class="tab active" data-cycle="daily">Diárias <span id="dailyCount"></span></button>
+            <button class="tab" data-cycle="weekly">Semanais <span id="weeklyCount"></span></button>
+            <button class="tab" data-cycle="monthly">Mensais <span id="monthlyCount"></span></button>
+        </nav>
+        <main id="missions" class="missions"></main>
+        <footer id="resetInfo" class="footer"></footer>
+    </div>
+
+    <div id="admin" class="hidden">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">KING SURVIVAL</span>
+                <h1>Administração</h1>
+            </div>
+            <button id="adminBack" class="button secondary">Voltar</button>
+            <button id="adminClose" class="button icon" aria-label="Fechar">×</button>
+        </header>
+        <div class="admin-layout">
+            <section class="panel">
+                <div class="panel-heading">
+                    <h2>Catálogo</h2>
+                    <button id="newMission" class="button">Nova missão</button>
+                </div>
+                <div id="adminMissions" class="admin-missions"></div>
+            </section>
+            <section class="panel">
+                <h2 id="formTitle">Nova missão</h2>
+                <form id="missionForm" autocomplete="off">
+                    <input type="hidden" id="missionId">
+                    <label>Ciclo
+                        <select id="missionCycle"></select>
+                    </label>
+                    <label>Categoria
+                        <select id="missionCategory"></select>
+                    </label>
+                    <label>Dificuldade
+                        <select id="missionDifficulty"></select>
+                    </label>
+                    <label>Tipo de alvo
+                        <select id="missionTarget"></select>
+                    </label>
+                    <label>Nome
+                        <input id="missionName" type="text" required>
+                    </label>
+                    <label>Descrição
+                        <input id="missionDescription" type="text">
+                    </label>
+                    <div class="grid">
+                        <label>Alvo
+                            <input id="missionTargetValue" type="number" min="1" required>
+                        </label>
+                        <label>Rank mínimo
+                            <input id="missionMinRank" type="number" min="1" max="8" value="1" required>
+                        </label>
+                        <label>Peso
+                            <input id="missionWeight" type="number" min="1" value="100" required>
+                        </label>
+                    </div>
+                    <label class="checkbox">
+                        <input id="missionActive" type="checkbox" checked>
+                        Ativa
+                    </label>
+                    <label>Recompensas JSON
+                        <textarea id="missionRewards" rows="12" spellcheck="false"></textarea>
+                    </label>
+                    <button type="submit" class="button">Salvar missão</button>
+                </form>
+            </section>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
