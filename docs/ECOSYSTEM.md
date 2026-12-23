@@ -30,7 +30,7 @@ ensure king-zombie-system
 ensure king-loot-system
 ```
 
-3. Ajuste os modelos e as coordenadas em cada `config.lua`.
+3. Ajuste os modelos em cada `config.lua`.
 4. Reinicie os recursos.
 
 ## Comandos e permissões
@@ -61,12 +61,15 @@ Configurações principais em `resources/king-zombie-system/config.lua`:
 
 ## KING LOOT SYSTEM
 
-O recurso cria pontos de loot com tiers comum, incomum, raro e épico. O jogador segura **E** próximo ao objeto para abrir. Loots abertos são persistidos na tabela `ksl_opened_loot`.
+O recurso não usa pontos fixos de loot. Ele escaneia objetos próximos e permite lootar lixeiras, sacos de lixo, dumpsters e caixas cujos modelos estão configurados em `Lootables`.
+
+O jogador segura **E** próximo ao objeto para abrir. Cada objeto recebe um ID baseado na posição arredondada e no hash do modelo. Esse ID é persistido na tabela `ksl_opened_loot`, impedindo que o mesmo objeto seja lootado novamente.
 
 Configurações principais em `resources/king-loot-system/config.lua`:
 
-- Coordenadas, modelos e tiers dos pontos.
+- Modelos, labels e tiers em `Lootables`.
 - Itens, quantidades e chances por tier.
+- Raio e intervalo da varredura.
 - Distância de interação e duração da abertura.
 - Tier a partir do qual o loot também conta como raro para as missões.
 
@@ -78,13 +81,14 @@ Configurações principais em `resources/king-loot-system/config.lua`:
 | Zumbi especial eliminado | `special_zombies` | `zombie-special:<spawnId>` |
 | Chefe eliminado | `bosses` | `zombie-boss:<spawnId>` |
 | Horda concluída | `hordes` | `zombie-horde:<hordeId>` |
-| Loot aberto | `loot` | `loot-open:<lootId>` |
+| Objeto lootado | `loot` | `loot-open:<lootId>` |
 | Loot raro ou épico | `rare_loot` | `loot-rare:<lootId>` |
 
-Os IDs são distintos por target para evitar que o sistema de idempotência das missões descarte eventos relacionados ao mesmo ato no jogo.
+Os IDs são distintos por target para evitar que o sistema de idempotência das missões descarte eventos relacionados ao mesmo ato no jogo. No loot, `lootId` é dinámico e baseado no objeto.
 
 ## Limitações
 
-- Coordenadas e modelos de props/peds precisam ser ajustados ao mapa e aos itens do servidor.
+- Os modelos de props/peds precisam existir no jogo e podem precisar ser ajustados.
+- A detecção de loot depende de `GetGamePool('CObject')`; objetos que não forem retornados por essa pool não serão detectados.
 - A validação de zumbis e loots é básica e deve ser reviada antes de uso competitivo.
 - Testes em servidor FiveM real ainda são necessários.

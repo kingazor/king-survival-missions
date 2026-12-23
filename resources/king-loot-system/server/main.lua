@@ -8,20 +8,23 @@ local TierOrder = {
     epic = 4
 }
 
+local Lootables = {}
+for _, entry in ipairs(KLS.Config.Lootables) do
+    for _, model in ipairs(entry.models) do
+        Lootables[model] = {
+            label = entry.label,
+            tier = entry.tier,
+            model = model
+        }
+    end
+end
+
 local function Distance(first, second)
     return math.sqrt(
         (first.x - second.x) ^ 2 +
         (first.y - second.y) ^ 2 +
         (first.z - second.z) ^ 2
     )
-end
-
-local function GetPoint(lootId)
-    for _, point in ipairs(KLS.Config.LootPoints) do
-        if point.id == lootId then
-            return point
-        end
-    end
 end
 
 local function IsAdmin(playerSource)
@@ -139,7 +142,7 @@ end
 MySQL.ready(async function()
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS ksl_opened_loot (
-            loot_id VARCHAR(64) NOT NULL PRIMARY KEY,
+            loot_id VARCHAR(128) NOT NULL PRIMARY KEY,
             opened_by VARCHAR(64) NULL,
             opened_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
@@ -153,49 +156,52 @@ end)
 
 RegisterNetEvent('kls:openLoot', function(data)
     local playerSource = source
-    if not data or not data.lootId then
+    if not data or not data.model or type(data.coords) ~= 'table' then
         return
     end
-    local point = GetPoint(tostring(data.lootId))
-    if not point then
+    if type(data.coords.x) ~= 'number' or type(data.coords.y) ~= 'number' or type(data.coords.z) ~= 'number' then
         return
     end
-    local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
-    if Distance(playerCoords, point.coords) > KLS.Config.InteractionDistance + 2.0 then
-        return
-    end
-    if data.coords and Distance(data.coords, point.coords) > 2.0 then
+    local entry = Lootables[data.model]
+    if not entry then
         return
     end
 
+    local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
+    if Distance(playerCoords, data.coords) > KLS.Config.InteractionDistance + 2.0 then
+        return
+    end
+
+    local modelHash = GetHashKey(data.model)
+    local lootId = KLS.MakeLootId(data.coords, modelHash)
     local inserted = MySQL.execute.await(
         'INSERT IGNORE INTO ksl_opened_loot (loot_id, opened_by) VALUES (?, ?)',
-        { point.id, tostring(playerSource) }
+        { lootId, tostring(playerSource) }
     )
     if inserted == 0 then
-        TriggerClientEvent('kls:lootOpened', -1, point.id)
+        TriggerClientEvent('kls:lootOpened', -1, lootId)
         return
     end
 
-    local items = RollItems(point.tier)
+    local items = RollItems(entry.tier)
     local granted, err = GiveItems(playerSource, items)
     if not granted then
-        MySQL.update.await('DELETE FROM ksl_opened_loot WHERE loot_id = ?', { point.id })
+        MySQL.update.await('DELETE FROM ksl_opened_loot WHERE loot_id = ?', { lootId })
         Notify(playerSource, 'Item indisponível: ' .. tostring(err), 'error')
         return
     end
 
-    TriggerClientEvent('kls:lootOpened', -1, point.id)
-    ReportProgress(playerSource, 'loot', 1, 'loot-open:' .. point.id)
-    if TierOrder[point.tier] >= TierOrder[KLS.Config.RareFrom] then
-        ReportProgress(playerSource, 'rare_loot', 1, 'loot-rare:' .. point.id)
+    TriggerClientEvent('kls:lootOpened', -1, lootId)
+    ReportProgress(playerSource, 'loot', 1, 'loot-open:' .. lootId)
+    if TierOrder[entry.tier] >= TierOrder[KLS.Config.RareFrom] then
+        ReportProgress(playerSource, 'rare_loot', 1, 'loot-rare:' .. lootId)
     end
 
     local labels = {}
-    for _, entry in ipairs(granted) do
-        table.insert(labels, entry.quantity .. 'x ' .. entry.item)
+    for _, item in ipairs(granted) do
+        table.insert(labels, item.quantity .. 'x ' .. item.item)
     end
-    Notify(playerSource, 'Loot aberto: ' .. table.concat(labels, ', '))
+    Notify(playerSource, entry.label .. ' lootado: ' .. table.concat(labels, ', '))
 end)
 
 RegisterCommand('kslreset', function(playerSource)
@@ -204,7 +210,7 @@ RegisterCommand('kslreset', function(playerSource)
     end
     MySQL.query.await('DELETE FROM ksl_opened_loot')
     TriggerClientEvent('kls:resetLoot', -1)
-end, false, 'Reseta todos os pontos de loot.')
+end, false, 'Reseta todos os loots abertos.')
 
 RegisterNetEvent('kls:requestOpened', function()
     local playerSource = source
@@ -233,4 +239,3 @@ AddEventHandler('playerJoining', function()
         TriggerClientEvent('kls:openedLoot', playerSource, ids)
     end)
 end)
-

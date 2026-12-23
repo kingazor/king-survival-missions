@@ -3,32 +3,51 @@ KLS = KLS or {}
 KLS.Config = {
     Debug = false,
     InteractionDistance = 2.0,
+    ScanRadius = 8.0,
+    ScanInterval = 500,
     OpenDuration = 2000,
     RareFrom = 'rare',
-    LootPoints = {
+    Lootables = {
         {
-            id = 'legion_common',
-            coords = { x = -205.0, y = -953.0, z = 30.0 },
-            model = 'prop_money_bag_01',
-            tier = 'common'
+            label = 'Lixeira',
+            tier = 'common',
+            models = {
+                'prop_trashcan_01a',
+                'prop_trashcan_02a',
+                'prop_trashcan_03a'
+            }
         },
         {
-            id = 'legion_uncommon',
-            coords = { x = -210.0, y = -958.0, z = 30.0 },
-            model = 'prop_ld_case_01',
-            tier = 'uncommon'
+            label = 'Saco de lixo',
+            tier = 'common',
+            models = {
+                'prop_trashbag_01a',
+                'prop_trashbag_02a'
+            }
         },
         {
-            id = 'pillbox_rare',
-            coords = { x = 150.0, y = -1040.0, z = 29.0 },
-            model = 'prop_crate_02a',
-            tier = 'rare'
+            label = 'Dumpster',
+            tier = 'uncommon',
+            models = {
+                'prop_dumpster_01a'
+            }
         },
         {
-            id = 'sandy_epic',
-            coords = { x = 1970.0, y = 3940.0, z = 31.0 },
-            model = 'prop_box_wood_01a',
-            tier = 'epic'
+            label = 'Caixa',
+            tier = 'uncommon',
+            models = {
+                'prop_box_wood_01a',
+                'prop_crate_02a',
+                'prop_ld_case_01',
+                'prop_money_bag_01'
+            }
+        },
+        {
+            label = 'Caixa rara',
+            tier = 'rare',
+            models = {
+                'prop_safebox_01'
+            }
         }
     },
     Tiers = {
@@ -62,3 +81,10 @@ KLS.Config = {
         }
     }
 }
+
+function KLS.MakeLootId(coords, modelHash)
+    local x = math.floor(coords.x * 100 + 0.5)
+    local y = math.floor(coords.y * 100 + 0.5)
+    local z = math.floor(coords.z * 100 + 0.5)
+    return string.format('pos:%d:%d:%d:%s', x, y, z, tostring(modelHash))
+end
